@@ -1300,7 +1300,10 @@ $updTimer = New-Object Windows.Threading.DispatcherTimer
 $updTimer.Interval = [TimeSpan]::FromSeconds(2)
 $updTimer.Add_Tick({
     Receive-UpdateCheck
-    if (-not $script:updTask -and ((Get-Date) - $script:updCheckedAt).TotalHours -ge 6) { Start-UpdateCheck }
+    # Every six hours; every ten minutes while the notice is showing, because GitHub's raw files are cached for a few minutes
+    # and a freshly pushed version can look "new" to a widget that already has it
+    $wait = if ($script:updateAvailable) { 10 } else { 360 }
+    if (-not $script:updTask -and ((Get-Date) - $script:updCheckedAt).TotalMinutes -ge $wait) { Start-UpdateCheck }
 })
 $updTimer.Start()
 
