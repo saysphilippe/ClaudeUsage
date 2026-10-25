@@ -1266,12 +1266,13 @@ $el.mini.Add_MouseLeftButtonDown({ param($s, $e)
 # Update without needing install.ps1 on disk: the installer is fetched from GitHub, stops this widget and starts the new one.
 function Start-Update {
     $l = if ($cfg.language -in @('en', 'no', 'sv', 'da')) { $cfg.language } else { 'en' }
-    $c = "`$env:CLAUDEUSAGE_LANG = '$l'; irm https://raw.githubusercontent.com/saysphilippe/ClaudeUsage/main/install.ps1 | iex"
+    $c = "`$env:CLAUDEUSAGE_LANG = '$l'; `$h = @{ Accept = 'application/vnd.github.raw'; 'User-Agent' = 'ClaudeUsage' }; `$s = try { irm -Headers `$h 'https://api.github.com/repos/saysphilippe/ClaudeUsage/contents/install.ps1?ref=main' } catch { irm 'https://raw.githubusercontent.com/saysphilippe/ClaudeUsage/main/install.ps1' }; iex `$s"
     Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $c
 }
 # The widget compares itself with the file on GitHub (ignoring line endings and BOM). A .NET task fetches it; a timer picks it up.
 $script:updateAvailable = ($env:CLAUDEUSAGE_FAKEUPDATE -eq '1')
 $script:updTask = $null
+$script:updHttp = $null
 $script:updCheckedAt = [datetime]::MinValue
 function Get-NormHash($text) {
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -1279,9 +1280,13 @@ function Get-NormHash($text) {
 }
 function Start-UpdateCheck {
     if ($script:updTask -or -not $scriptPath -or $env:CLAUDEUSAGE_FAKEUPDATE) { return }
-    if (-not $script:http) { $script:http = New-Object Net.Http.HttpClient; $script:http.Timeout = [TimeSpan]::FromSeconds(15) }
+    if (-not $script:updHttp) {
+        $script:updHttp = New-Object Net.Http.HttpClient; $script:updHttp.Timeout = [TimeSpan]::FromSeconds(20)
+        [void]$script:updHttp.DefaultRequestHeaders.UserAgent.ParseAdd('ClaudeUsage'); [void]$script:updHttp.DefaultRequestHeaders.Accept.ParseAdd('application/vnd.github.raw')
+    }
     $script:updCheckedAt = Get-Date
-    $script:updTask = $script:http.GetStringAsync('https://raw.githubusercontent.com/saysphilippe/ClaudeUsage/main/ClaudeUsageWidget.ps1?v=' + [guid]::NewGuid().ToString('N'))
+    # The API is not cached like raw.githubusercontent.com, which can be a few minutes behind a push
+    $script:updTask = $script:updHttp.GetStringAsync('https://api.github.com/repos/saysphilippe/ClaudeUsage/contents/ClaudeUsageWidget.ps1?ref=main')
 }
 function Receive-UpdateCheck {
     if (-not $script:updTask -or -not $script:updTask.IsCompleted) { return }
