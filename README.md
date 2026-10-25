@@ -61,6 +61,8 @@ Running the installer again updates the widget and keeps your settings (limits, 
 
 You do not need `install.ps1` on disk to update: right-click the widget and choose **Update the widget** (it fetches the installer from GitHub), or paste the one-line command from Option 1 into PowerShell. The installed folder (`%LOCALAPPDATA%\ClaudeUsage`) only holds the widget itself, not the installer.
 
+The widget also checks GitHub for a newer version at start-up and every six hours (it compares itself with `ClaudeUsageWidget.ps1` on the `main` branch). When there is one, an amber line **New version available – click to update** appears under the status text at the bottom of the full widget; clicking it does the same as *Update the widget*.
+
 ## Using the widget
 
 - **Move it:** drag it with the left mouse button.

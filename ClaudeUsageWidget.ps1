@@ -2,6 +2,7 @@
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Microsoft.VisualBasic, System.Windows.Forms, System.Drawing, System.Net.Http
 
 $dir      = Split-Path -Parent $MyInvocation.MyCommand.Path
+$scriptPath = $MyInvocation.MyCommand.Path
 $cfgPath  = Join-Path $dir 'config.json'
 $histPath = Join-Path $dir 'history.json'
 $logRoot  = Join-Path $env:USERPROFILE '.claude\projects'
@@ -22,7 +23,7 @@ $strings = @{
         askCal_session = 'Run /usage in Claude Code and enter the % shown for the 5-hour limit:'
         askCal_weekly = 'Run /usage in Claude Code and enter the % shown for the weekly limit:'
         askLimit_session = 'Token limit for the 5-hour window:'; askLimit_weekly = 'Token limit for the weekly window:'
-        mUpdate = 'Update the widget'; mRefresh = 'Refresh now'; mCalSession = 'Calibrate 5-hour limit from /usage %…'; mCalWeekly = 'Calibrate weekly limit from /usage %…'
+        updNew = 'New version available – click to update'; mUpdate = 'Update the widget'; mRefresh = 'Refresh now'; mCalSession = 'Calibrate 5-hour limit from /usage %…'; mCalWeekly = 'Calibrate weekly limit from /usage %…'
         mSetSession = 'Set 5-hour limit manually…'; mSetWeekly = 'Set weekly limit manually…'
         mTopmost = 'Always on top'; mLanguage = 'Language'; mClose = 'Close'
         tabNow = 'Now'; tabHist = 'History'; hDaily = 'Tokens per day'; hToday = 'Today by hour'
@@ -61,7 +62,7 @@ $strings = @{
         askCal_session = 'Kjør /usage i Claude Code og skriv inn prosenten som vises for 5-timersgrensen:'
         askCal_weekly = 'Kjør /usage i Claude Code og skriv inn prosenten som vises for ukegrensen:'
         askLimit_session = 'Tokengrense for 5-timersvinduet:'; askLimit_weekly = 'Tokengrense for ukevinduet:'
-        mUpdate = 'Oppdater widgeten'; mRefresh = 'Oppdater nå'; mCalSession = 'Kalibrer 5-timersgrensen fra /usage-%…'; mCalWeekly = 'Kalibrer ukegrensen fra /usage-%…'
+        updNew = 'Ny versjon tilgjengelig – trykk for å oppdatere'; mUpdate = 'Oppdater widgeten'; mRefresh = 'Oppdater nå'; mCalSession = 'Kalibrer 5-timersgrensen fra /usage-%…'; mCalWeekly = 'Kalibrer ukegrensen fra /usage-%…'
         mSetSession = 'Angi 5-timersgrensen manuelt…'; mSetWeekly = 'Angi ukegrensen manuelt…'
         mTopmost = 'Alltid øverst'; mLanguage = 'Språk'; mClose = 'Lukk'
         tabNow = 'Nå'; tabHist = 'Historikk'; hDaily = 'Tokens per dag'; hToday = 'I dag per time'
@@ -100,7 +101,7 @@ $strings = @{
         askCal_session = 'Kör /usage i Claude Code och ange procentsatsen som visas för 5-timmarsgränsen:'
         askCal_weekly = 'Kör /usage i Claude Code och ange procentsatsen som visas för veckogränsen:'
         askLimit_session = 'Tokengräns för 5-timmarsfönstret:'; askLimit_weekly = 'Tokengräns för veckofönstret:'
-        mUpdate = 'Uppdatera widgeten'; mRefresh = 'Uppdatera nu'; mCalSession = 'Kalibrera 5-timmarsgränsen från /usage-%…'; mCalWeekly = 'Kalibrera veckogränsen från /usage-%…'
+        updNew = 'Ny version tillgänglig – klicka för att uppdatera'; mUpdate = 'Uppdatera widgeten'; mRefresh = 'Uppdatera nu'; mCalSession = 'Kalibrera 5-timmarsgränsen från /usage-%…'; mCalWeekly = 'Kalibrera veckogränsen från /usage-%…'
         mSetSession = 'Ange 5-timmarsgränsen manuellt…'; mSetWeekly = 'Ange veckogränsen manuellt…'
         mTopmost = 'Alltid överst'; mLanguage = 'Språk'; mClose = 'Stäng'
         tabNow = 'Nu'; tabHist = 'Historik'; hDaily = 'Tokens per dag'; hToday = 'I dag per timme'
@@ -139,7 +140,7 @@ $strings = @{
         askCal_session = 'Kør /usage i Claude Code, og indtast den procent, der vises for 5-timersgrænsen:'
         askCal_weekly = 'Kør /usage i Claude Code, og indtast den procent, der vises for ugegrænsen:'
         askLimit_session = 'Tokengrænse for 5-timersvinduet:'; askLimit_weekly = 'Tokengrænse for ugevinduet:'
-        mUpdate = 'Opdater widgetten'; mRefresh = 'Opdater nu'; mCalSession = 'Kalibrer 5-timersgrænsen fra /usage-%…'; mCalWeekly = 'Kalibrer ugegrænsen fra /usage-%…'
+        updNew = 'Ny version tilgængelig – klik for at opdatere'; mUpdate = 'Opdater widgetten'; mRefresh = 'Opdater nu'; mCalSession = 'Kalibrer 5-timersgrænsen fra /usage-%…'; mCalWeekly = 'Kalibrer ugegrænsen fra /usage-%…'
         mSetSession = 'Angiv 5-timersgrænsen manuelt…'; mSetWeekly = 'Angiv ugegrænsen manuelt…'
         mTopmost = 'Altid øverst'; mLanguage = 'Sprog'; mClose = 'Luk'
         tabNow = 'Nu'; tabHist = 'Historik'; hDaily = 'Tokens pr. dag'; hToday = 'I dag pr. time'
@@ -823,6 +824,7 @@ function ModelName($m) {
       </StackPanel>
       <TextBlock Name="accInfo" Foreground="#999" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
       <TextBlock Name="upd" Foreground="#666" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+      <TextBlock Name="updNew" Foreground="#E0B050" FontSize="12" Margin="0,6,0,0" Cursor="Hand" HorizontalAlignment="Left" Background="Transparent" TextDecorations="Underline" Visibility="Collapsed"/>
     </StackPanel>
   </Border>
   </Grid>
@@ -832,6 +834,7 @@ $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $x
 $el = @{}
 'root','title','tabNow','tabHist','tabMini','miniSetPanel','miniSetHint','miniSetList','nowPanel','histPanel','sLabel','sBar','sSub','wLabel','wBar','wSub','overHint','upd','accInfo','profBar','signedNote','paceBox','pTitle','cPace','pText','cBox','cLabel','cTrack','cFore','cUsed','cSub','cFc','cStatus','moreBtn','moreBox','minBtn','mini','miniPanel',
 'rangePanel','hDaily','cDaily','hTotal','hToday','cToday','hTodayTotal','hModels','pModels','hProjects','pProjects','hSince' | ForEach-Object { $el[$_] = $win.FindName($_) }
+$updNew = $win.FindName('updNew')
 $win.Left = $cfg.left; $win.Top = $cfg.top; $win.Topmost = [bool]$cfg.topmost
 $script:last = $null
 
@@ -1125,6 +1128,7 @@ function Refresh {
     $el.overHint.Visibility = $(if ($show) { 'Visible' } else { 'Collapsed' })
     Show-More
     $el.upd.Text = (T 'updated') -f (Get-Date -Format t)
+    $updNew.Text = T 'updNew'; $updNew.Visibility = $(if ($script:updateAvailable) { 'Visible' } else { 'Collapsed' })
     if ($cfg.tab -eq 'history') { Draw-History }
 }
 
@@ -1146,11 +1150,7 @@ $menuItems = @{}
 function AddItem($key, $action, $parent = $menu) { $mi = New-Object Windows.Controls.MenuItem; $mi.Add_Click($action); [void]$parent.Items.Add($mi); if ($key) { $menuItems[$key] = $mi }; $mi }
 AddItem 'mRefresh' { Refresh } | Out-Null
 # Update without needing install.ps1 on disk: the installer is fetched from GitHub, stops this widget and starts the new one.
-AddItem 'mUpdate' {
-    $l = if ($cfg.language -in @('en', 'no', 'sv', 'da')) { $cfg.language } else { 'en' }
-    $c = "`$env:CLAUDEUSAGE_LANG = '$l'; irm https://raw.githubusercontent.com/saysphilippe/ClaudeUsage/main/install.ps1 | iex"
-    Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $c
-} | Out-Null
+AddItem 'mUpdate' { Start-Update } | Out-Null
 AddItem 'mCalSession' { Calibrate 'session' } | Out-Null
 AddItem 'mCalWeekly' { Calibrate 'weekly' } | Out-Null
 AddItem 'mSetSession' { SetLimit 'session' } | Out-Null
@@ -1262,6 +1262,48 @@ $el.mini.Add_MouseLeftButtonDown({ param($s, $e)
     if ([math]::Abs($win.Left - $l0) -lt 4 -and [math]::Abs($win.Top - $t0) -lt 4) { Set-Minimized $false; return }
     $cfg.miniLeft = $win.Left; $cfg.miniTop = $win.Top; Save-Config
 })
+# ---------- updates ----------
+# Update without needing install.ps1 on disk: the installer is fetched from GitHub, stops this widget and starts the new one.
+function Start-Update {
+    $l = if ($cfg.language -in @('en', 'no', 'sv', 'da')) { $cfg.language } else { 'en' }
+    $c = "`$env:CLAUDEUSAGE_LANG = '$l'; irm https://raw.githubusercontent.com/saysphilippe/ClaudeUsage/main/install.ps1 | iex"
+    Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $c
+}
+# The widget compares itself with the file on GitHub (ignoring line endings and BOM). A .NET task fetches it; a timer picks it up.
+$script:updateAvailable = ($env:CLAUDEUSAGE_FAKEUPDATE -eq '1')
+$script:updTask = $null
+$script:updCheckedAt = [datetime]::MinValue
+function Get-NormHash($text) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($text -replace "`r", '').TrimStart([char]0xFEFF))))
+}
+function Start-UpdateCheck {
+    if ($script:updTask -or -not $scriptPath -or $env:CLAUDEUSAGE_FAKEUPDATE) { return }
+    if (-not $script:http) { $script:http = New-Object Net.Http.HttpClient; $script:http.Timeout = [TimeSpan]::FromSeconds(15) }
+    $script:updCheckedAt = Get-Date
+    $script:updTask = $script:http.GetStringAsync('https://raw.githubusercontent.com/saysphilippe/ClaudeUsage/main/ClaudeUsageWidget.ps1?v=' + [guid]::NewGuid().ToString('N'))
+}
+function Receive-UpdateCheck {
+    if (-not $script:updTask -or -not $script:updTask.IsCompleted) { return }
+    $t = $script:updTask; $script:updTask = $null
+    if ($t.IsFaulted -or $t.IsCanceled) { return }
+    try {
+        $remote = Get-NormHash $t.Result
+        $local = Get-NormHash ([IO.File]::ReadAllText($scriptPath, [Text.Encoding]::UTF8))
+        $script:updateAvailable = ($remote -ne $local)
+        $updNew.Text = T 'updNew'; $updNew.Visibility = $(if ($script:updateAvailable) { 'Visible' } else { 'Collapsed' })
+    } catch {}
+}
+# A click on the notice updates; it must not start a window drag
+$updNew.Add_PreviewMouseLeftButtonDown({ param($s, $e) $e.Handled = $true; Start-Update })
+$updTimer = New-Object Windows.Threading.DispatcherTimer
+$updTimer.Interval = [TimeSpan]::FromSeconds(2)
+$updTimer.Add_Tick({
+    Receive-UpdateCheck
+    if (-not $script:updTask -and ((Get-Date) - $script:updCheckedAt).TotalHours -ge 6) { Start-UpdateCheck }
+})
+$updTimer.Start()
+
 $timer = New-Object Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromSeconds(60); $timer.Add_Tick({ Refresh }); $timer.Start()
 Refresh
