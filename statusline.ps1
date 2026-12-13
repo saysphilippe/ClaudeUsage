@@ -35,7 +35,7 @@ try {
     if ($raw -match '"oauthAccount"\s*:\s*\{[^}]*?"emailAddress"\s*:\s*"([^"]+)"') { $acct = ($matches[1].ToLower() -replace '[^a-z0-9@._-]', '_') }
 } catch {}
 # accounts.csv: time,account each time the account changes. The widget uses it to tell whose usage a log line is.
-try {
+if (-not $env:CLAUDE_CONFIG_DIR) { try {
     $accPath = Join-Path $dir 'accounts.csv'
     $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
     $prev = if (Test-Path $accPath) { @(Get-Content $accPath -Tail 1)[0] }
@@ -45,9 +45,10 @@ try {
         $t = if ($pf) { [math]::Max([int64]$pf[0] + 1, $now - 300) } else { 0 }
         Add-Content $accPath ('{0},{1}' -f $t, $acct) -Encoding ASCII
     }
-} catch {}
+} catch {} }
 
 $parts = @()
+if ($acct -and $acct -ne 'default') { $parts += ('[' + ($acct -split '@')[0] + ']') }
 if ($d.model.display_name) { $parts += $d.model.display_name }
 $r = $d.rate_limits
 if ($r) {

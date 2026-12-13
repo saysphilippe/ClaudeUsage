@@ -13,6 +13,7 @@ $cfg = [ordered]@{ sessionLimit = 1000000; weeklyLimit = 15000000; topmost = $tr
 if (Test-Path $cfgPath) {
     try { (Get-Content $cfgPath -Raw | ConvertFrom-Json).psobject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } } catch {}
 }
+if ($null -eq $cfg.extraDirs) { $cfg.extraDirs = @() }
 function Save-Config { $cfg | ConvertTo-Json | Set-Content $cfgPath -Encoding UTF8 }
 
 $strings = @{
@@ -24,6 +25,8 @@ $strings = @{
         askCal_weekly = 'Run /usage in Claude Code and enter the % shown for the weekly limit:'
         askLimit_session = 'Token limit for the 5-hour window:'; askLimit_weekly = 'Token limit for the weekly window:'
         updNew = 'New version available – click to update'; mUpdate = 'Update the widget'; mRefresh = 'Refresh now'; mCalSession = 'Calibrate 5-hour limit from /usage %…'; mCalWeekly = 'Calibrate weekly limit from /usage %…'
+        mExtraDirs = 'Extra Claude folders...'; askExtraDirs = 'Extra Claude config folders besides ~\.claude (CLAUDE_CONFIG_DIR), separated by ;. Folders named .claude-* are found by themselves. Empty = no change, - = clear:'
+        mNewAcct = 'New Claude account...'; askNewAcct = 'Name of the new account (becomes the folder .claude-<name>, e.g. work):'; newAcctDone = 'Created {0}. Start the desktop shortcut "{1}" and sign in with /login. The widget then shows this account on its own.'; mShortcuts = 'Create desktop shortcuts'; shortcutsDone = 'Made {0} shortcut(s) on the desktop: {1}. Each opens Claude Code for one account, with the account in the window title.'
         mSetSession = 'Set 5-hour limit manually…'; mSetWeekly = 'Set weekly limit manually…'
         mTopmost = 'Always on top'; mLanguage = 'Language'; mClose = 'Close'
         tabNow = 'Now'; tabHist = 'History'; hDaily = 'Tokens per day'; hToday = 'Today by hour'
@@ -63,6 +66,8 @@ $strings = @{
         askCal_weekly = 'Kjør /usage i Claude Code og skriv inn prosenten som vises for ukegrensen:'
         askLimit_session = 'Tokengrense for 5-timersvinduet:'; askLimit_weekly = 'Tokengrense for ukevinduet:'
         updNew = 'Ny versjon tilgjengelig – trykk for å oppdatere'; mUpdate = 'Oppdater widgeten'; mRefresh = 'Oppdater nå'; mCalSession = 'Kalibrer 5-timersgrensen fra /usage-%…'; mCalWeekly = 'Kalibrer ukegrensen fra /usage-%…'
+        mExtraDirs = 'Ekstra Claude-mapper...'; askExtraDirs = 'Ekstra Claude-konfigmapper i tillegg til ~\.claude (CLAUDE_CONFIG_DIR), skilt med ;. Mapper som heter .claude-* finnes av seg selv. Tomt = ingen endring, - = fjern alle:'
+        mNewAcct = 'Ny Claude-konto...'; askNewAcct = 'Navn på den nye kontoen (blir mappen .claude-<navn>, f.eks. jobb):'; newAcctDone = 'Opprettet {0}. Start snarveien "{1}" på skrivebordet og logg inn med /login. Widgeten viser da denne kontoen av seg selv.'; mShortcuts = 'Lag skrivebordssnarveier'; shortcutsDone = 'Lagde {0} snarvei(er) på skrivebordet: {1}. Hver åpner Claude Code for én konto, med kontoen i vindutittelen.'
         mSetSession = 'Angi 5-timersgrensen manuelt…'; mSetWeekly = 'Angi ukegrensen manuelt…'
         mTopmost = 'Alltid øverst'; mLanguage = 'Språk'; mClose = 'Lukk'
         tabNow = 'Nå'; tabHist = 'Historikk'; hDaily = 'Tokens per dag'; hToday = 'I dag per time'
@@ -102,6 +107,8 @@ $strings = @{
         askCal_weekly = 'Kör /usage i Claude Code och ange procentsatsen som visas för veckogränsen:'
         askLimit_session = 'Tokengräns för 5-timmarsfönstret:'; askLimit_weekly = 'Tokengräns för veckofönstret:'
         updNew = 'Ny version tillgänglig – klicka för att uppdatera'; mUpdate = 'Uppdatera widgeten'; mRefresh = 'Uppdatera nu'; mCalSession = 'Kalibrera 5-timmarsgränsen från /usage-%…'; mCalWeekly = 'Kalibrera veckogränsen från /usage-%…'
+        mExtraDirs = 'Extra Claude-mappar...'; askExtraDirs = 'Extra Claude-konfigmappar utöver ~\.claude (CLAUDE_CONFIG_DIR), åtskilda med ;. Mappar som heter .claude-* hittas av sig själva. Tomt = ingen ändring, - = ta bort alla:'
+        mNewAcct = 'Nytt Claude-konto...'; askNewAcct = 'Namn på det nya kontot (blir mappen .claude-<namn>, t.ex. jobb):'; newAcctDone = 'Skapade {0}. Starta genvägen "{1}" på skrivbordet och logga in med /login. Widgeten visar då kontot av sig själv.'; mShortcuts = 'Skapa skrivbordsgenvägar'; shortcutsDone = 'Skapade {0} genväg(ar) på skrivbordet: {1}. Varje öppnar Claude Code för ett konto, med kontot i fönstertiteln.'
         mSetSession = 'Ange 5-timmarsgränsen manuellt…'; mSetWeekly = 'Ange veckogränsen manuellt…'
         mTopmost = 'Alltid överst'; mLanguage = 'Språk'; mClose = 'Stäng'
         tabNow = 'Nu'; tabHist = 'Historik'; hDaily = 'Tokens per dag'; hToday = 'I dag per timme'
@@ -141,6 +148,8 @@ $strings = @{
         askCal_weekly = 'Kør /usage i Claude Code, og indtast den procent, der vises for ugegrænsen:'
         askLimit_session = 'Tokengrænse for 5-timersvinduet:'; askLimit_weekly = 'Tokengrænse for ugevinduet:'
         updNew = 'Ny version tilgængelig – klik for at opdatere'; mUpdate = 'Opdater widgetten'; mRefresh = 'Opdater nu'; mCalSession = 'Kalibrer 5-timersgrænsen fra /usage-%…'; mCalWeekly = 'Kalibrer ugegrænsen fra /usage-%…'
+        mExtraDirs = 'Ekstra Claude-mapper...'; askExtraDirs = 'Ekstra Claude-konfigmapper ud over ~\.claude (CLAUDE_CONFIG_DIR), adskilt med ;. Mapper der hedder .claude-* findes af sig selv. Tomt = ingen ændring, - = fjern alle:'
+        mNewAcct = 'Ny Claude-konto...'; askNewAcct = 'Navn på den nye konto (bliver mappen .claude-<navn>, f.eks. job):'; newAcctDone = 'Oprettede {0}. Start genvejen "{1}" på skrivebordet og log ind med /login. Widgeten viser så kontoen af sig selv.'; mShortcuts = 'Lav skrivebordsgenveje'; shortcutsDone = 'Lavede {0} genvej(e) på skrivebordet: {1}. Hver åbner Claude Code for én konto, med kontoen i vinduestitlen.'
         mSetSession = 'Angiv 5-timersgrænsen manuelt…'; mSetWeekly = 'Angiv ugegrænsen manuelt…'
         mTopmost = 'Altid øverst'; mLanguage = 'Sprog'; mClose = 'Luk'
         tabNow = 'Nu'; tabHist = 'Historik'; hDaily = 'Tokens pr. dag'; hToday = 'I dag pr. time'
@@ -210,20 +219,100 @@ function Read-LogFile($f) {
             $proj = if ($o.cwd) { Get-ProjectName $o.cwd } else { $f.Directory.Name }
             $model = if ($o.message.model) { [string]$o.message.model } else { 'unknown' }
             $list.Add([pscustomobject]@{
-                id = $o.message.id; n = $n; model = $model; project = $proj; cost = (Get-Cost $model $u)
+                id = $o.message.id; a = $null; o = $null; n = $n; model = $model; project = $proj; cost = (Get-Cost $model $u)
                 t = [datetime]::Parse($o.timestamp, $null, 'RoundtripKind').ToUniversalTime()
             })
         }
     } catch {}
     , $list
 }
+# --- Several Claude Code accounts at the same time -------------------------------------------------------------
+# Each extra account runs in its own config folder (CLAUDE_CONFIG_DIR, e.g. %USERPROFILE%\.claude-work), with its own logs and sign-in.
+# Folders named .claude-* in the profile that hold a .claude.json are found by themselves; others can be added from the menu.
+$script:dirCache = @{ at = [datetime]::MinValue; dirs = @() }
+$script:acctCache = @{}
+function Get-ExtraDirs {
+    if (((Get-Date) - $script:dirCache.at).TotalSeconds -lt 20) { return $script:dirCache.dirs }
+    $set = New-Object System.Collections.Generic.List[string]
+    foreach ($d in @($cfg.extraDirs)) { if ($d -and (Test-Path -LiteralPath $d) -and -not $set.Contains([string]$d)) { $set.Add([string]$d) } }
+    foreach ($d in @(Get-ChildItem -LiteralPath $env:USERPROFILE -Directory -Filter '.claude-*' -Force -ErrorAction SilentlyContinue)) {
+        if ((Test-Path -LiteralPath (Join-Path $d.FullName '.claude.json')) -and -not $set.Contains($d.FullName)) { $set.Add($d.FullName) }
+    }
+    $script:dirCache = @{ at = (Get-Date); dirs = @($set) }
+    $script:dirCache.dirs
+}
+# The account signed in to Claude Code in a config folder (read from its own .claude.json), or a placeholder named after the folder
+function Get-DirAccount($d) {
+    $c = $script:acctCache[$d]
+    if ($c -and ((Get-Date) - $c.at).TotalSeconds -lt 20) { return $c.a }
+    $a = $null
+    try {
+        # Not ConvertFrom-Json: the file can hold keys that differ only by case, which PowerShell 5.1 rejects
+        if ((Get-Content -LiteralPath (Join-Path $d '.claude.json') -Raw -ErrorAction Stop) -match '"oauthAccount"\s*:\s*\{[^}]*?"emailAddress"\s*:\s*"([^"]+)"') { $a = ($matches[1].ToLower() -replace '[^a-z0-9@._-]', '_') }
+    } catch {}
+    if (-not $a) { $a = 'ukjent@' + ((Split-Path $d -Leaf) -replace '[^A-Za-z0-9._-]', '_') }
+    $script:acctCache[$d] = @{ at = (Get-Date); a = $a }
+    $a
+}
+function Get-ExtraAccounts { @(Get-ExtraDirs | ForEach-Object { Get-DirAccount $_ }) }
+# --- Desktop shortcuts: one per Claude account, named after its config folder, so it is clear which account you start ----------
+# The shortcut opens a terminal with CLAUDE_CONFIG_DIR set to that account's folder (or cleared for the standard account),
+# puts the account in the window title and starts Claude Code there.
+function Get-FolderLabel($d) { if ($d) { ((Split-Path $d -Leaf) -replace '^\.claude-?', '') } else { 'standard' } }
+function New-AccountShortcut($d) {
+    $claude = Find-Claude; if (-not $claude) { return $null }
+    $label = Get-FolderLabel $d
+    if (-not $label) { $label = 'standard' }
+    $acc = if ($d) { Get-DirAccount $d } else { Get-SignedIn }
+    $title = 'Claude - ' + $label + $(if ($acc -and $acc -notlike 'ukjent@*') { ' (' + $acc + ')' } else { '' })
+    $cmd = $(if ($d) { "`$env:CLAUDE_CONFIG_DIR='" + $d.Replace("'", "''") + "'; " } else { 'Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue; ' })
+    $cmd += "`$Host.UI.RawUI.WindowTitle='" + $title.Replace("'", "''") + "'; & '" + $claude.Replace("'", "''") + "'"
+    $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) ('Claude - ' + $label + '.lnk')
+    $sh = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+    $sh.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $sh.Arguments = '-NoExit -NoProfile -ExecutionPolicy Bypass -Command "' + $cmd + '"'
+    $sh.WorkingDirectory = $env:USERPROFILE
+    $sh.Description = $title
+    if ($claude -like '*.exe') { $sh.IconLocation = $claude + ',0' }
+    $sh.Save()
+    $lnk
+}
+function New-AllShortcuts {
+    $made = @()
+    foreach ($d in @($null) + @(Get-ExtraDirs)) { try { $l = New-AccountShortcut $d; if ($l) { $made += $l } } catch {} }
+    $made
+}
+# A new account: its own config folder (with the same status line, so the widget gets its exact figures) and a shortcut
+function New-AccountFolder($name) {
+    $n = ($name.ToLower() -replace '[^a-z0-9_-]', '')
+    if (-not $n) { return $null }
+    $d = Join-Path $env:USERPROFILE ('.claude-' + $n)
+    New-Item -ItemType Directory -Path $d -Force | Out-Null
+    $sj = Join-Path $d 'settings.json'
+    if (-not (Test-Path $sj)) {
+        $sl = ((Join-Path $dir 'statusline.ps1') -replace '\\', '/')
+        $o = [ordered]@{ statusLine = [ordered]@{ type = 'command'; command = ('powershell -NoProfile -ExecutionPolicy Bypass -File "' + $sl + '"') } }
+        $o | ConvertTo-Json -Depth 5 | Set-Content $sj -Encoding UTF8
+    }
+    $script:dirCache.at = [datetime]::MinValue
+    [void](New-AccountShortcut $d)
+    $d
+}
 function Update-Data {
     $live = @{}
-    foreach ($f in Get-ChildItem $logRoot -Recurse -Filter *.jsonl -ErrorAction SilentlyContinue) {
-        $live[$f.FullName] = 1
-        $stamp = "$($f.LastWriteTimeUtc.Ticks)-$($f.Length)"
-        $c = $script:fileCache[$f.FullName]
-        if (-not $c -or $c.stamp -ne $stamp) { $script:fileCache[$f.FullName] = @{ stamp = $stamp; items = (Read-LogFile $f) } }
+    $roots = @(@{ path = $logRoot; owner = $null })
+    foreach ($d in (Get-ExtraDirs)) { $roots += @{ path = (Join-Path $d 'projects'); owner = (Get-DirAccount $d) } }
+    foreach ($r in $roots) {
+        foreach ($f in Get-ChildItem -LiteralPath $r.path -Recurse -Filter *.jsonl -ErrorAction SilentlyContinue) {
+            $live[$f.FullName] = 1
+            $stamp = "$($f.LastWriteTimeUtc.Ticks)-$($f.Length)-$($r.owner)"
+            $c = $script:fileCache[$f.FullName]
+            if (-not $c -or $c.stamp -ne $stamp) {
+                $items = Read-LogFile $f
+                if ($r.owner) { foreach ($i in $items) { $i.a = $r.owner } }
+                $script:fileCache[$f.FullName] = @{ stamp = $stamp; items = $items }
+            }
+        }
     }
     foreach ($k in @($script:fileCache.Keys)) { if (-not $live[$k]) { $script:fileCache.Remove($k) } }
     $seen = @{}; $all = New-Object System.Collections.Generic.List[object]
@@ -465,7 +554,7 @@ function Load-History {
 # gets its own live figures, weekly log, history and limits, and every log line is counted for the account that
 # was signed in at that time (the Claude Code logs themselves are shared). Without accounts.csv nothing changes.
 $accPath = Join-Path $dir 'accounts.csv'
-$script:acct = $null; $script:signed = $null; $script:timeline = @()
+$script:acct = $null; $script:signed = $null; $script:timeline = @(); $script:activity = @{}
 $script:limits = @{}
 if ($cfg.limits) { $cfg.limits.psobject.Properties | ForEach-Object { $script:limits[$_.Name] = $_.Value } }
 function Read-Timeline {
@@ -478,7 +567,9 @@ function Read-Timeline {
     }
     , $tl.ToArray()
 }
-function Get-AccountNames { @($script:timeline | ForEach-Object { $_.a } | Select-Object -Unique) }
+function Get-AccountNames { @(@($script:timeline | ForEach-Object { $_.a }) + @(Get-ExtraAccounts) | Where-Object { $_ } | Select-Object -Unique) }
+# Is Claude Code using this account right now? (the account signed in to ~\.claude, or one signed in to an extra config folder)
+function Test-InUse($n) { [bool]($n -and ($n -eq $script:signed -or (@(Get-ExtraAccounts) -contains $n))) }
 function Switch-Account($new) {
     if ($script:acct) { $script:limits[$script:acct] = @{ sessionLimit = $cfg.sessionLimit; weeklyLimit = $cfg.weeklyLimit; weeklyReset = $cfg.weeklyReset } }
     $l = $script:limits[$new]
@@ -551,28 +642,42 @@ function Select-Account {
     $script:timeline = Read-Timeline
     $names = Get-AccountNames
     if (-not $names.Count) { return }
-    if (-not $script:signed) { $script:signed = $script:timeline[-1].a }
-    $want = if ($cfg.account -and $names -contains $cfg.account) { $cfg.account } else { $script:timeline[-1].a }
+    if (-not $script:signed) { $script:signed = $(if ($script:timeline.Count) { $script:timeline[-1].a } else { $names[0] }) }
+    $want = if ($cfg.account -and $names -contains $cfg.account) { $cfg.account } else { $script:signed }
     if ($want -ne $script:acct) { Switch-Account $want }
+}
+# Marks every usage line with its account (o): lines from an extra config folder carry their own account, the rest of the lines
+# belong to whoever was signed in to ~\.claude at that time (accounts.csv)
+function Set-Owners($all) {
+    $tl = $script:timeline; $k = 0
+    foreach ($i in $all) {
+        if ($i.a) { $i.o = $i.a; continue }
+        if (-not $tl.Count) { $i.o = $null; continue }
+        while ($k + 1 -lt $tl.Count -and $tl[$k + 1].t -le $i.t) { $k++ }
+        $i.o = $tl[$k].a
+    }
+}
+# What each account did last: the project of its latest usage line and when (so it is clear which account works on what)
+function Get-Activity($all) {
+    $h = @{}
+    foreach ($i in $all) { if ($i.o) { $h[$i.o] = @{ t = $i.t; project = $i.project } } }
+    $script:activity = $h
 }
 # Keeps only the usage from the selected account (only needed when more than one account has been seen)
 function Select-Items($all) {
     if (-not $script:acct -or @(Get-AccountNames).Count -lt 2) { return $all }
-    $tl = $script:timeline; $k = 0; $out = New-Object System.Collections.Generic.List[object]
-    foreach ($i in $all) {
-        while ($k + 1 -lt $tl.Count -and $tl[$k + 1].t -le $i.t) { $k++ }
-        if ($tl[$k].a -eq $script:acct) { $out.Add($i) }
-    }
-    @($out)
+    $out = New-Object System.Collections.Generic.List[object]
+    foreach ($i in $all) { if ($i.o -eq $script:acct) { $out.Add($i) } }
+    $out.ToArray()
 }
 # One line per account: its 5-hour and weekly usage and when each limit resets, from the last figures Claude Code reported
 # while that account was signed in. A window whose reset time has passed has started over, so it shows no figure.
 # Words for the account lines and the minimized view, per language: 5-hour, week, reset, frozen, log in
 $script:accWords = @{
-    en = @{ s = '5h'; w = 'week'; reset = 'reset'; frozen = 'frozen'; inuse = 'In use now in Claude Code'; same = 'In use now: {0}'; differ = 'Showing {0}. Claude Code is using {1}.' }
-    no = @{ s = '5t'; w = 'uke'; reset = 'nullstilt'; frozen = 'fryst'; inuse = 'I bruk n' + [char]0xE5 + ' i Claude Code'; same = 'I bruk n' + [char]0xE5 + ': {0}'; differ = 'Viser {0}. Claude Code bruker {1}.' }
-    sv = @{ s = '5h'; w = 'vecka'; reset = 'nollst' + [char]0xE4 + 'llt'; frozen = 'fryst'; inuse = 'Anv' + [char]0xE4 + 'nds nu i Claude Code'; same = 'Anv' + [char]0xE4 + 'nds nu: {0}'; differ = 'Visar {0}. Claude Code anv' + [char]0xE4 + 'nder {1}.' }
-    da = @{ s = '5t'; w = 'uge'; reset = 'nulstillet'; frozen = 'frosset'; inuse = 'I brug nu i Claude Code'; same = 'I brug nu: {0}'; differ = 'Viser {0}. Claude Code bruger {1}.' }
+    en = @{ last = 'last'; now = 'now'; s = '5h'; w = 'week'; reset = 'reset'; frozen = 'frozen'; inuse = 'In use now in Claude Code'; same = 'In use now: {0}'; differ = 'Showing {0}. Claude Code is using {1}.' }
+    no = @{ last = 'sist'; now = 'n' + [char]0xE5 + ''; s = '5t'; w = 'uke'; reset = 'nullstilt'; frozen = 'fryst'; inuse = 'I bruk n' + [char]0xE5 + ' i Claude Code'; same = 'I bruk n' + [char]0xE5 + ': {0}'; differ = 'Viser {0}. Claude Code bruker {1}.' }
+    sv = @{ last = 'senast'; now = 'nu'; s = '5h'; w = 'vecka'; reset = 'nollst' + [char]0xE4 + 'llt'; frozen = 'fryst'; inuse = 'Anv' + [char]0xE4 + 'nds nu i Claude Code'; same = 'Anv' + [char]0xE4 + 'nds nu: {0}'; differ = 'Visar {0}. Claude Code anv' + [char]0xE4 + 'nder {1}.' }
+    da = @{ last = 'sidst'; now = 'nu'; s = '5t'; w = 'uge'; reset = 'nulstillet'; frozen = 'frosset'; inuse = 'I brug nu i Claude Code'; same = 'I brug nu: {0}'; differ = 'Viser {0}. Claude Code bruger {1}.' }
 }
 function Get-AccWords { $x = $script:accWords[[string]$cfg.language]; if ($x) { $x } else { $script:accWords.en } }
 function Get-AccountLines {
@@ -591,8 +696,16 @@ function Get-AccountLines {
             $when = if ($r.Date -eq (Get-Date).Date) { $r.ToString('HH:mm') } else { $r.ToString('ddd d. HH:mm') }
             $parts += ('{0} {1:0}% {2} {3}' -f $w[1], [double]$x.pct, [char]0x2192, $when)
         }
-        $mark = if ($n -eq $script:signed) { [char]0x25CF } else { [char]0x25CB }
+        $mark = if (Test-InUse $n) { [char]0x25CF } else { [char]0x25CB }
         '{0} {1}: {2}' -f $mark, (Short-Account $n), ($parts -join (' ' + [char]0x00B7 + ' '))
+        $act = $script:activity[$n]
+        if ($act -and $act.t) {
+            $m = [int][math]::Max(0, ((Get-Date).ToUniversalTime() - $act.t).TotalMinutes)
+            if ($m -lt 10080) {
+                $ago = if ($m -lt 1) { $aw.now } elseif ($m -lt 60) { "$m min" } elseif ($m -lt 1440) { '{0} h' -f [math]::Floor($m / 60) } else { '{0} d' -f [math]::Floor($m / 1440) }
+                '   {0} {1}: {2} {3} {4}' -f [char]0x21B3, $aw.last, $act.project, [char]0x00B7, $ago
+            }
+        }
     }
 }
 # Profile chips at the top: the full account name, the shown one highlighted. Clicking another one switches to it.
@@ -607,7 +720,7 @@ function Draw-Profiles {
         $b.Background = Brush $(if ($on) { '#D97757' } else { '#2C2C2C' })
         $tb = New-Object Windows.Controls.TextBlock
         $tb.FontSize = 12; $tb.Foreground = Brush $(if ($on) { '#1E1E1E' } else { '#BBB' }); $tb.FontWeight = $(if ($on) { 'SemiBold' } else { 'Normal' })
-        $used = ($n -eq $script:signed)
+        $used = (Test-InUse $n)
         if ($used) { $dr = New-Object Windows.Documents.Run; $dr.Text = ([string][char]0x25CF) + ' '; $dr.Foreground = Brush $(if ($on) { '#1B7F3B' } else { '#4CC38A' }); [void]$tb.Inlines.Add($dr) }
         $nr = New-Object Windows.Documents.Run; $nr.Text = $n; [void]$tb.Inlines.Add($nr)
         $b.Child = $tb; $b.Tag = $n
@@ -618,8 +731,8 @@ function Draw-Profiles {
     # Which account Claude Code is using right now, and a warning when the widget shows another one
     if ($script:signed) {
         $aw = Get-AccWords
-        $same = ($script:signed -eq $script:acct)
-        $el.signedNote.Text = $(if ($same) { $aw.same -f $script:signed } else { $aw.differ -f $script:acct, $script:signed })
+        $same = (Test-InUse $script:acct)
+        $el.signedNote.Text = $(if ($same) { $aw.same -f $script:acct } else { $aw.differ -f $script:acct, $script:signed })
         $el.signedNote.Foreground = Brush $(if ($same) { '#4CC38A' } else { '#E5A24D' })
         $el.signedNote.Visibility = 'Visible'
     } else { $el.signedNote.Visibility = 'Collapsed' }
@@ -685,9 +798,9 @@ function Draw-Mini($sp, $u, $wp) {
         $tb.FontSize = $(if ($rows.Count -gt 1) { 14 } else { 16 }); $tb.FontWeight = 'SemiBold'
         $tb.Foreground = Brush $(if ($frozen -or $r.pct -gt 100 -or $r.wpct -ge 99.5) { '#E5484D' } else { '#D97757' })
         # The account Claude Code is using now gets a green dot, whatever the Mini tab says about names; the others a grey ring
-        if ($r.n) { $isUsed = ($r.n -eq $script:signed); if ($isUsed -or $rows.Count -gt 1) { $dr = New-Object Windows.Documents.Run; $dr.Text = $(if ($isUsed) { [string][char]0x25CF } else { [string][char]0x25CB }) + ' '; $dr.Foreground = Brush $(if ($isUsed) { '#4CC38A' } else { '#777777' }); [void]$tb.Inlines.Add($dr) } }
+        if ($r.n) { $isUsed = (Test-InUse $r.n); if ($isUsed -or $rows.Count -gt 1) { $dr = New-Object Windows.Documents.Run; $dr.Text = $(if ($isUsed) { [string][char]0x25CF } else { [string][char]0x25CB }) + ' '; $dr.Foreground = Brush $(if ($isUsed) { '#4CC38A' } else { '#777777' }); [void]$tb.Inlines.Add($dr) } }
         $xr = New-Object Windows.Documents.Run; $xr.Text = $txt; [void]$tb.Inlines.Add($xr)
-        if ($r.n) { $tb.ToolTip = $(if ($r.n -eq $script:signed) { $r.n + ' (' + (Get-AccWords).inuse + ')' } else { $r.n }) }
+        if ($r.n) { $tb.ToolTip = $(if (Test-InUse $r.n) { $r.n + ' (' + (Get-AccWords).inuse + ')' } else { $r.n }) }
         [void]$el.miniPanel.Children.Add($tb)
     }
 }
@@ -1096,7 +1209,9 @@ function Draw-Credit($c, $u) {
 function Refresh {
     Update-Fx
     Select-Account
-    $all = Select-Items (Update-Data)
+    $raw = Update-Data
+    Set-Owners $raw; Get-Activity $raw
+    $all = Select-Items $raw
     Update-History $all
     $u = Get-Usage $all; $script:last = $u
     # Percentages are not capped: above 100 % you are either on extra credits, or the real limit is higher
@@ -1153,6 +1268,22 @@ AddItem 'mRefresh' { Refresh } | Out-Null
 AddItem 'mUpdate' { Start-Update } | Out-Null
 AddItem 'mCalSession' { Calibrate 'session' } | Out-Null
 AddItem 'mCalWeekly' { Calibrate 'weekly' } | Out-Null
+AddItem 'mNewAcct' {
+    $v = Ask (T 'askNewAcct') ''
+    if (-not $v) { return }
+    $d = New-AccountFolder $v
+    if ($d) { Refresh; [void][Windows.MessageBox]::Show(((T 'newAcctDone') -f $d, ('Claude - ' + (Get-FolderLabel $d))), (T 'title')) }
+} | Out-Null
+AddItem 'mShortcuts' {
+    $made = @(New-AllShortcuts)
+    [void][Windows.MessageBox]::Show($(if ($made.Count) { ((T 'shortcutsDone') -f $made.Count, (($made | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')) } else { T 'noClaude' }), (T 'title'))
+} | Out-Null
+AddItem 'mExtraDirs' {
+    $v = Ask (T 'askExtraDirs') (@($cfg.extraDirs) -join ';')
+    if (-not $v) { return }
+    $cfg.extraDirs = $(if ($v.Trim() -eq '-') { @() } else { @($v -split ';' | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ }) })
+    $script:dirCache.at = [datetime]::MinValue; Save-Config; Refresh
+} | Out-Null
 AddItem 'mSetSession' { SetLimit 'session' } | Out-Null
 AddItem 'mSetWeekly' { SetLimit 'weekly' } | Out-Null
 AddItem 'mWeekReset' {

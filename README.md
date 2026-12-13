@@ -130,6 +130,13 @@ This stops the widget and removes its files, shortcuts, settings and saved histo
 
 If you switch between Claude accounts (for example two Pro subscriptions), the status line script notes which account is signed in. The widget then keeps live figures, the weekly log, history and limits **per account**, counts each log line for the account that was signed in at the time, and lists every account with its 5-hour and weekly usage and reset times. The header shows which account the figures belong to; right-click > Account to pin one instead of following the signed-in account. Run `Install.cmd` again to update the status line script.
 
+## Several accounts at the same time
+
+Run each account in its own Claude Code config folder (`CLAUDE_CONFIG_DIR`), for example `%USERPROFILE%\.claude-work`. Folders named `.claude-*` that hold a `.claude.json` are found by themselves; other folders can be added from the menu (**Extra Claude folders...**). The widget reads the logs of every folder, counts each line for the account that made it, and shows one line per account with a second line telling which project that account worked on last and when. The account Claude Code is using now has a green dot.
+
+* **New Claude account...** (menu) creates the folder with the same status line (so the widget gets exact figures) and a desktop shortcut.
+* **Create desktop shortcuts** makes one shortcut per account (`Claude - standard`, `Claude - work`, ...). Each opens Claude Code for that account only, with the account in the window title and in the status line (`[name]`). Sign in once in a new account's window with `/login`.
+
 ## Minimized view
 
 Minimizing (the dash button) leaves a small box with the 5-hour %, the time to the next session and the weekly %, one line per account. Drag it anywhere on any monitor; the spot is saved in the widget settings (miniLeft/miniTop in config.json) and used the next time you minimize. A plain click opens the full widget again.
